@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="description" content="Offline trading position size and risk calculator for Gold, Forex and US30.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>RiskPilot — Lot Size Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#141417;--panel2:#1b1b20;--line:#2b2b31;--gold:#d9ad52;--gold2:#f3d58c;--muted:#9b9ba5;--text:#f5f3ee;--green:#75d6a0;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b1914 0,#09090b 46%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:auto;padding:18px 16px calc(34px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 20px}
+.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;border:1px solid #856b36;border-radius:13px;display:grid;place-items:center;color:var(--gold2);font-size:22px;background:linear-gradient(145deg,#292217,#111)}
+h1{font-size:18px;letter-spacing:1.2px;margin:0}.sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:2px}
+.pill{border:1px solid #5b4928;color:var(--gold2);border-radius:30px;padding:6px 10px;font-size:11px}
+.hero{margin-bottom:18px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:700}.hero h2{font-size:26px;line-height:1.15;margin:7px 0}.hero p{color:var(--muted);margin:0;font-size:13px}
+.tabs{display:flex;gap:7px;background:#111114;border:1px solid var(--line);padding:5px;border-radius:13px;margin:18px 0}
+.tab{flex:1;border:0;border-radius:9px;background:transparent;color:var(--muted);padding:10px 6px;font-weight:650}.tab.active{background:linear-gradient(135deg,#e5c477,#b78a36);color:#17130b}
+.card{background:linear-gradient(155deg,#19191d,#111114);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 12px 30px #0003}
+.card h3{font-size:13px;color:var(--gold2);letter-spacing:1.1px;margin:0 0 15px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:13px}.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:#c3c0b8;margin:0 0 7px}
+input,select{width:100%;border:1px solid #35343a;background:#0d0d10;color:var(--text);border-radius:11px;padding:13px 12px;font-size:16px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d9ad5222}
+.hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:6px}
+.result{background:linear-gradient(135deg,#292113,#17140e);border:1px solid #80632e;border-radius:16px;padding:17px;margin-top:4px}
+.result .cap{font-size:11px;color:var(--gold2);letter-spacing:1.7px;font-weight:700}
+.big{font-size:39px;line-height:1.2;font-weight:800;color:#f6d88e;margin:5px 0 13px;letter-spacing:-1px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#0c0c0e99;border:1px solid #4a3a20;border-radius:11px;padding:11px}.stat span{display:block;color:#b8ad98;font-size:11px}.stat strong{display:block;margin-top:4px;font-size:17px}
+.note{border-left:3px solid var(--gold);padding:10px 12px;background:#d9ad520d;color:#c7c0b2;font-size:11px;line-height:1.5;border-radius:0 9px 9px 0;margin-top:12px}
+button.action{width:100%;border:0;background:linear-gradient(135deg,#f0d18a,#b78a36);color:#17130b;font-weight:800;padding:14px;border-radius:12px;font-size:14px;margin-top:5px}
+.hidden{display:none!important}.footer{text-align:center;color:#777;font-size:10px;margin:22px 0 8px}.good{color:var(--green)}.warn{color:var(--gold2)}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero h2{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><div class="logo">◆</div><div><h1>RISK<span style="color:var(--gold)">PILOT</span></h1><div class="sub">TRADING TOOLS</div></div></div><div class="pill">OFFLINE READY</div></header>
+<section class="hero"><div class="eyebrow">TRADE SMARTER</div><h2>Know your risk.<br><span style="color:var(--gold2)">Size every trade.</span></h2><p>Position sizing for Gold, Forex & US30.</p></section>
+<nav class="tabs"><button class="tab active" data-tab="lot">Lot Size</button><button class="tab" data-tab="rr">Risk : Reward</button></nav>
+
+<section id="lotPanel">
+<div class="card">
+<h3>01 / Trade setup</h3>
+<div class="grid">
+<div class="field full"><label for="instrument">Instrument</label><select id="instrument"><option value="xau">XAUUSD · Gold</option><option value="forex">Forex pair</option><option value="us30">US30 · Dow Jones</option></select></div>
+<div class="field"><label for="risk">Risk amount ($)</label><input id="risk" type="number" min="0" step="any" value="100" inputmode="decimal"></div>
+<div class="field"><label for="sl">Stop loss (pips / points)</label><input id="sl" type="number" min="0" step="any" value="2000" inputmode="decimal"></div>
+<div class="field"><label for="pipvalue">Pip/point value per 1.00 lot ($)</label><input id="pipvalue" type="number" min="0" step="any" value="1" inputmode="decimal"></div>
+<div class="field"><label for="step">Broker lot step</label><select id="step"><option value="0.01">0.01</option><option value="0.1">0.10</option><option value="1">1.00</option></select></div>
+<div class="field full"><div class="hint" id="instrumentHint">Gold preset assumes 1 pip = $0.01 and a standard 100 oz contract, so 1 pip is about $1 per 1.00 lot. Verify your broker's contract specification.</div></div>
+</div>
+</div>
+<div class="result">
+<div class="cap">SUGGESTED POSITION SIZE</div><div class="big" id="lotOut">0.05 LOT</div>
+<div class="stats">
+<div class="stat"><span>Exact lot size</span><strong id="exactOut">0.0500</strong></div>
+<div class="stat"><span>Estimated stop loss</span><strong id="riskOut">$100.00</strong></div>
+<div class="stat"><span>Risk left unused</span><strong id="unusedOut">$0.00</strong></div>
+<div class="stat"><span>Risk percentage*</span><strong id="percentOut">—</strong></div>
+</div>
+<div class="note" id="riskNote">*Enter account balance below to see risk percentage. Calculations exclude spread, commission, slippage and gaps.</div>
+</div>
+<div class="card">
+<h3>02 / Optional account info</h3>
+<div class="field"><label for="balance">Account balance ($) — optional</label><input id="balance" type="number" min="0" step="any" placeholder="e.g. 5000" inputmode="decimal"></div>
+<div class="note">For Forex and US30, pip/point value changes by pair, quote currency, contract size and broker. Enter the correct USD value for 1.00 lot from your broker or platform. Do not assume the example value is universal.</div>
+</div>
+</section>
+
+<section id="rrPanel" class="hidden">
+<div class="card"><h3>01 / Risk to reward</h3>
+<div class="grid">
+<div class="field"><label for="rrRisk">Risk amount ($)</label><input id="rrRisk" type="number" min="0" value="100" step="any" inputmode="decimal"></div>
+<div class="field"><label for="rrRatio">Reward ratio</label><select id="rrRatio"><option value="1">1 : 1</option><option value="1.5">1 : 1.5</option><option value="2" selected>1 : 2</option><option value="3">1 : 3</option><option value="4">1 : 4</option></select></div>
+</div>
+<div class="result"><div class="cap">TARGET PROFIT</div><div class="big" id="rewardOut">$200.00</div><div class="stats"><div class="stat"><span>Potential loss</span><strong id="lossOut">$100.00</strong></div><div class="stat"><span>Risk : Reward</span><strong id="ratioOut">1 : 2</strong></div></div></div>
+</div>
+</section>
+<div class="footer">RISK PILOT · FOR POSITION-SIZING EDUCATION · VERIFY BROKER CONTRACT SPECS</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+function calc(){
+ const risk=+$('risk').value, sl=+$('sl').value, pv=+$('pipvalue').value, step=+$('step').value;
+ const valid=risk>0&&sl>0&&pv>0&&step>0;
+ const exact=valid?risk/(sl*pv):0;
+ const lots=valid?Math.floor((exact+1e-10)/step)*step:0;
+ const actual=lots*sl*pv, unused=valid?Math.max(0,risk-actual):0;
+ $('lotOut').textContent=valid?fmt(lots,2)+' LOT':'ENTER VALID VALUES';
+ $('exactOut').textContent=valid?fmt(exact,4):'—';
+ $('riskOut').textContent=valid?'$'+fmt(actual):'—';
+ $('unusedOut').textContent=valid?'$'+fmt(unused):'—';
+ const bal=+$('balance').value;
+ $('percentOut').textContent=bal>0&&valid?fmt(actual/bal*100)+'%':'—';
+}
+function hint(){
+ const v=$('instrument').value;
+ if(v==='xau'){$('pipvalue').value='1';$('sl').value='2000';$('instrumentHint').textContent='Illustrative Gold preset: 1 pip = $0.01 and standard 100 oz contract, giving about $1 per pip per 1.00 lot. Verify broker settings.'}
+ if(v==='forex'){$('pipvalue').value='10';$('sl').value='20';$('instrumentHint').textContent='Illustrative Forex preset: $10 per pip per standard lot applies to some USD-quoted major pairs. JPY pairs and other account currencies differ. Verify the pair-specific pip value.'}
+ if(v==='us30'){$('pipvalue').value='1';$('sl').value='100';$('instrumentHint').textContent='Illustrative US30 preset only: $1 per index point per 1.00 lot. Broker contract sizes vary widely. Confirm the point value on your platform.'}
+ calc();
+}
+['risk','sl','pipvalue','step','balance'].forEach(id=>$(id).addEventListener('input',calc));
+$('instrument').addEventListener('change',hint);
+function rr(){const r=+$('rrRisk').value,q=+$('rrRatio').value;const ok=r>0&&q>0;$('rewardOut').textContent=ok?'$'+fmt(r*q):'—';$('lossOut').textContent=ok?'$'+fmt(r):'—';$('ratioOut').textContent=ok?'1 : '+q:'—'}
+['rrRisk','rrRatio'].forEach(id=>$(id).addEventListener('input',rr));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('lotPanel').classList.toggle('hidden',b.dataset.tab!=='lot');$('rrPanel').classList.toggle('hidden',b.dataset.tab!=='rr')}));
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+calc();rr();
+</script>
+</body></html>
